@@ -1,12 +1,4 @@
-interface Course {
-  id: number;
-  documentId: string;
-  title: string;
-  Description?: string;
-  description?: string;
-}
-
-async function getCourses(): Promise<Course[]> {
+async function getCourses() {
   const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
   const res = await fetch(`${strapiUrl}/api/courses`, {
     cache: 'no-store',
