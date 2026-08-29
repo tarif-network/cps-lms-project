@@ -2,69 +2,57 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
 
 export default function Navbar() {
-  const router = useRouter();
-  const pathname = usePathname();
   const [user, setUser] = useState(null);
 
-  useEffect(() => {
+  function checkUser() {
     const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch {
-        setUser(null);
-      }
-    } else {
-      setUser(null);
-    }
-  }, [pathname]);
+    setUser(storedUser ? JSON.parse(storedUser) : null);
+  }
 
-  const handleLogout = () => {
+  useEffect(() => {
+    checkUser();
+    window.addEventListener('auth-change', checkUser);
+    return () => window.removeEventListener('auth-change', checkUser);
+  }, []);
+
+  function handleLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
-    router.push('/login');
-    router.refresh();
-  };
+    window.location.href = '/login';
+  }
 
   return (
-    <nav
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '1rem 2rem',
-        borderBottom: '1px solid #ddd',
-        fontFamily: 'sans-serif',
-      }}
-    >
-      <div>
-        <Link href="/" style={{ textDecoration: 'none', fontWeight: 'bold', fontSize: '1.2rem', color: '#000' }}>
-          LMS Platform
-        </Link>
-      </div>
+    <nav style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: '1rem 2rem',
+      borderBottom: '1px solid #eaeaea',
+      fontFamily: 'sans-serif'
+    }}>
+      <Link href="/" style={{ fontSize: '1.2rem', fontWeight: 'bold', textDecoration: 'none', color: '#000' }}>
+        LMS Platform
+      </Link>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <Link href="/" style={{ textDecoration: 'none', color: '#333' }}>
-          Home
-        </Link>
+      <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+        <Link href="/" style={{ color: '#333', textDecoration: 'none' }}>Home</Link>
 
         {user ? (
           <>
-            <span>
+            <span style={{ color: '#666' }}>
               Hello, <strong>{user.username}</strong>
             </span>
             <button
               onClick={handleLogout}
               style={{
-                padding: '4px 10px',
-                cursor: 'pointer',
-                background: '#eee',
+                background: '#f5f5f5',
                 border: '1px solid #ccc',
+                padding: '6px 12px',
                 borderRadius: '4px',
+                cursor: 'pointer'
               }}
             >
               Logout
@@ -72,12 +60,8 @@ export default function Navbar() {
           </>
         ) : (
           <>
-            <Link href="/login" style={{ textDecoration: 'none', color: '#0070f3' }}>
-              Login
-            </Link>
-            <Link href="/register" style={{ textDecoration: 'none', color: '#0070f3' }}>
-              Register
-            </Link>
+            <Link href="/login" style={{ color: '#0070f3', textDecoration: 'none' }}>Login</Link>
+            <Link href="/register" style={{ color: '#0070f3', textDecoration: 'none' }}>Register</Link>
           </>
         )}
       </div>
