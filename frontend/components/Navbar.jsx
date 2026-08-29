@@ -9,7 +9,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const [user, setUser] = useState(null);
 
-  // Check auth status on mount and when route changes
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {

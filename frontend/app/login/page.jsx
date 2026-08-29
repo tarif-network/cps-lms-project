@@ -36,11 +36,9 @@ export default function LoginPage() {
         throw new Error(data?.error?.message || 'Invalid email/username or password');
       }
 
-      // Save token and user info to local storage
       localStorage.setItem('token', data.jwt);
       localStorage.setItem('user', JSON.stringify(data.user));
 
-      // Redirect to homepage
       router.push('/');
       router.refresh();
     } catch (err) {
