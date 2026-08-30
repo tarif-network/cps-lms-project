@@ -7,7 +7,6 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [roleType, setRoleType] = useState('student');
 
   const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
 
@@ -17,34 +16,21 @@ export default function RegisterPage() {
     const res = await fetch(`${strapiUrl}/api/auth/local/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username,
-        email,
-        password,
-        roleType,
-      }),
+      body: JSON.stringify({ username, email, password }),
     });
 
     const data = await res.json();
-
-    if (res.ok) {
+    if (data.jwt) {
       localStorage.setItem('token', data.jwt);
       localStorage.setItem('user', JSON.stringify(data.user));
-
-      if (roleType === 'instructor') {
-        window.location.href = '/instructor';
-      } else {
-        window.location.href = '/';
-      }
-    } else {
-      alert(data?.error?.message || 'Registration failed');
+      window.location.href = '/';
     }
   }
 
   return (
     <main style={{ maxWidth: '400px', margin: '60px auto', padding: '0 20px', fontFamily: 'sans-serif' }}>
-      <h1>Create Account</h1>
-      <form onSubmit={handleRegister} style={{ display: 'grid', gap: '14px' }}>
+      <h1>Register</h1>
+      <form onSubmit={handleRegister} style={{ display: 'grid', gap: '14px', marginTop: '20px' }}>
         <div>
           <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Username</label>
           <input
@@ -52,7 +38,7 @@ export default function RegisterPage() {
             required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -63,7 +49,7 @@ export default function RegisterPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -74,38 +60,26 @@ export default function RegisterPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
           />
-        </div>
-
-        <div>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>I am a</label>
-          <select
-            value={roleType}
-            onChange={(e) => setRoleType(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#fff' }}
-          >
-            <option value="student">Student</option>
-            <option value="instructor">Instructor</option>
-          </select>
         </div>
 
         <button
           type="submit"
           style={{
-            padding: '12px',
+            padding: '10px',
             backgroundColor: '#0070f3',
-            color: 'white',
+            color: '#fff',
             border: 'none',
-            borderRadius: '6px',
+            borderRadius: '4px',
             fontWeight: 'bold',
             cursor: 'pointer',
+            marginTop: '10px',
           }}
         >
-          Register
+          Sign Up
         </button>
       </form>
-
     </main>
   );
 }

@@ -31,9 +31,9 @@
     },
     "instructor": {
       "type": "relation",
-      "relation": "oneToMany",
+      "relation": "manyToOne",
       "target": "plugin::users-permissions.user",
-      "mappedBy": "course"
+      "inversedBy": "courses"
     }
   }
 }

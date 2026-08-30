@@ -43,6 +43,19 @@ export default function Navbar() {
           Home
         </Link>
 
+        {(user?.roleType === 'manager' || user?.roleType === 'content_manager') && (
+          <Link
+            href="/manager"
+            style={{
+              textDecoration: 'none',
+              color: '#0070f3',
+              fontWeight: 'bold',
+            }}
+          >
+            Manager Dashboard
+          </Link>
+        )}
+
         {user?.roleType === 'instructor' && (
           <Link
             href="/instructor"
@@ -58,7 +71,9 @@ export default function Navbar() {
 
         {user ? (
           <>
-            <span style={{ color: '#475569' }}>Hello, {user.username}</span>
+            <span style={{ color: '#475569' }}>
+              Hello, {user.username} ({user.roleType || 'student'})
+            </span>
             <button
               onClick={handleLogout}
               style={{

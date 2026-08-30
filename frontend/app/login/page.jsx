@@ -6,13 +6,11 @@ import Link from 'next/link';
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
 
   const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
 
   async function handleLogin(e) {
     e.preventDefault();
-    setError('');
 
     const res = await fetch(`${strapiUrl}/api/auth/local`, {
       method: 'POST',
@@ -22,45 +20,33 @@ export default function LoginPage() {
 
     const data = await res.json();
 
-    if (!res.ok || !data.jwt) {
-      setError(data?.error?.message || 'Login failed');
-      return;
-    }
+    if (data.jwt && data.user) {
+      localStorage.setItem('token', data.jwt);
+      localStorage.setItem('user', JSON.stringify(data.user));
 
-    const userRes = await fetch(`${strapiUrl}/api/users/me?populate=*`, {
-      headers: { Authorization: `Bearer ${data.jwt}` },
-    });
-
-    const userData = await userRes.json();
-    const finalUser = userRes.ok ? { ...data.user, ...userData } : data.user;
-
-    localStorage.setItem('token', data.jwt);
-    localStorage.setItem('user', JSON.stringify(finalUser));
-
-    if (finalUser.roleType === 'instructor') {
-      window.location.href = '/instructor';
-    } else {
-      window.location.href = '/';
+      const role = data.user.roleType;
+      if (role === 'manager' || role === 'content_manager') {
+        window.location.href = '/manager';
+      } else if (role === 'instructor') {
+        window.location.href = '/instructor';
+      } else {
+        window.location.href = '/';
+      }
     }
   }
 
   return (
     <main style={{ maxWidth: '400px', margin: '60px auto', padding: '0 20px', fontFamily: 'sans-serif' }}>
-      <h1>Log In</h1>
-      {error && (
-        <div style={{ padding: '10px', backgroundColor: '#fee2e2', color: '#dc2626', borderRadius: '6px', marginBottom: '16px' }}>
-          {error}
-        </div>
-      )}
-      <form onSubmit={handleLogin} style={{ display: 'grid', gap: '14px' }}>
+      <h1>Login</h1>
+      <form onSubmit={handleLogin} style={{ display: 'grid', gap: '14px', marginTop: '20px' }}>
         <div>
-          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Email / Username</label>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Username / Email</label>
           <input
             type="text"
             required
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -71,20 +57,21 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
           />
         </div>
 
         <button
           type="submit"
           style={{
-            padding: '12px',
+            padding: '10px',
             backgroundColor: '#0070f3',
-            color: 'white',
+            color: '#fff',
             border: 'none',
-            borderRadius: '6px',
+            borderRadius: '4px',
             fontWeight: 'bold',
             cursor: 'pointer',
+            marginTop: '10px',
           }}
         >
           Sign In

@@ -28,7 +28,10 @@ export default function InstructorPage() {
 
     setUser(parsedUser);
 
-    fetch(`${strapiUrl}/api/courses?populate=*`, {
+    const userId = parsedUser.documentId || parsedUser.id;
+    const filterKey = parsedUser.documentId ? 'documentId' : 'id';
+
+    fetch(`${strapiUrl}/api/courses?populate=*&filters[instructor][${filterKey}][$eq]=${userId}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())
@@ -38,6 +41,7 @@ export default function InstructorPage() {
   async function handleCreateCourse(e) {
     e.preventDefault();
     const token = localStorage.getItem('token');
+    const userId = user?.documentId || user?.id;
 
     const res = await fetch(`${strapiUrl}/api/courses`, {
       method: 'POST',
@@ -49,6 +53,7 @@ export default function InstructorPage() {
         data: {
           title: title.trim(),
           Description: description.trim(),
+          instructor: userId,
         },
       }),
     });
@@ -111,7 +116,7 @@ export default function InstructorPage() {
       </section>
 
       <section>
-        <h2>Your Courses</h2>
+        <h2>Your Assigned Courses</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '16px' }}>
           {courses.filter(Boolean).map((course) => {
             const data = course.attributes || course;
