@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
@@ -25,13 +24,18 @@ export default function LoginPage() {
       localStorage.setItem('user', JSON.stringify(data.user));
 
       const role = data.user.roleType;
-      if (role === 'manager' || role === 'content_manager') {
+
+      if (role === 'admin') {
+        window.location.href = '/admin';
+      } else if (role === 'manager') {
         window.location.href = '/manager';
       } else if (role === 'instructor') {
         window.location.href = '/instructor';
       } else {
         window.location.href = '/';
       }
+    } else {
+      alert('Login failed. Please check your credentials.');
     }
   }
 

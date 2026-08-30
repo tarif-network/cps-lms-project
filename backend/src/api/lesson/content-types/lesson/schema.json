@@ -28,18 +28,6 @@
       "relation": "manyToOne",
       "target": "api::course.course",
       "inversedBy": "lessons"
-    },
-    "quiz": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::quiz.quiz",
-      "mappedBy": "lesson"
-    },
-    "lesson_progresses": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::lesson-progress.lesson-progress",
-      "mappedBy": "lesson"
     }
   }
 }

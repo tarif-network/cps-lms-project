@@ -66,30 +66,6 @@
       "inversedBy": "users",
       "configurable": false
     },
-    "quiz_results": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::quiz-result.quiz-result",
-      "mappedBy": "user"
-    },
-    "enrollments": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::enrollment.enrollment",
-      "mappedBy": "user"
-    },
-    "lesson_progresses": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::lesson-progress.lesson-progress",
-      "mappedBy": "user"
-    },
-    "blogs": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::blog.blog",
-      "mappedBy": "author"
-    },
     "courses": {
       "type": "relation",
       "relation": "oneToMany",
@@ -101,7 +77,8 @@
       "enum": [
         "student",
         "instructor",
-        "manager"
+        "manager",
+        "admin"
       ]
     }
   }

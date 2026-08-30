@@ -23,12 +23,6 @@
       "target": "api::lesson.lesson",
       "mappedBy": "course"
     },
-    "enrollments": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::enrollment.enrollment",
-      "mappedBy": "course"
-    },
     "instructor": {
       "type": "relation",
       "relation": "manyToOne",
