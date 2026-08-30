@@ -21,7 +21,7 @@ export default async function HomePage() {
 
           return (
             <div
-              key={course.id}
+              key={courseId}
               style={{
                 border: '1px solid #ddd',
                 borderRadius: '8px',
@@ -29,7 +29,7 @@ export default async function HomePage() {
               }}
             >
               <h2>{courseData.title}</h2>
-              <p style={{ color: '#666' }}>{courseData.description}</p>
+              <p style={{ color: '#666' }}>{courseData.Description || courseData.description}</p>
               
               <Link
                 href={`/courses/${courseId}`}

@@ -11,7 +11,7 @@ export default async function CourseDetailPage({ params }) {
   const { id } = await params;
   const course = await getCourse(id);
 
-  const courseData = course.attributes || course;
+  const courseData = course?.attributes || course || {};
   const lessons = courseData.lessons?.data || courseData.lessons || [];
 
   return (
@@ -22,25 +22,38 @@ export default async function CourseDetailPage({ params }) {
 
       <h1>{courseData.title}</h1>
       <p style={{ fontSize: '1.1rem', color: '#555', lineHeight: '1.6' }}>
-        {courseData.description}
+        {courseData.description || courseData.Description}
       </p>
 
       <hr style={{ margin: '30px 0', border: 'none', borderTop: '1px solid #eee' }} />
 
       <h2>Lessons</h2>
       {lessons.length > 0 ? (
-        <ul style={{ paddingLeft: '20px', lineHeight: '1.8' }}>
+        <div style={{ display: 'grid', gap: '10px' }}>
           {lessons.map((lesson) => {
             const lessonData = lesson.attributes || lesson;
+            const lessonId = lesson.documentId || lesson.id;
             return (
-              <li key={lesson.id}>
+              <Link
+                key={lessonId}
+                href={`/courses/${id}/lessons/${lessonId}`}
+                style={{
+                  padding: '14px',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '6px',
+                  textDecoration: 'none',
+                  color: '#0f172a',
+                  fontWeight: '500',
+                  backgroundColor: '#f8fafc',
+                }}
+              >
                 {lessonData.title}
-              </li>
+              </Link>
             );
           })}
-        </ul>
+        </div>
       ) : (
-        <p>No lessons available for this course yet.</p>
+        <p style={{ color: '#64748b' }}>No lessons available for this course yet.</p>
       )}
     </main>
   );

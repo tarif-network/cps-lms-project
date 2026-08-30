@@ -1,29 +1,41 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 
 export default function RegisterPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [roleType, setRoleType] = useState('student');
+
+  const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
 
   async function handleRegister(e) {
     e.preventDefault();
 
-    const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
-
     const res = await fetch(`${strapiUrl}/api/auth/local/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email, password }),
+      body: JSON.stringify({
+        username,
+        email,
+        password,
+        roleType,
+      }),
     });
 
     const data = await res.json();
 
-    if (data.jwt && data.user) {
+    if (res.ok) {
       localStorage.setItem('token', data.jwt);
       localStorage.setItem('user', JSON.stringify(data.user));
-      window.location.href = '/';
+
+      if (roleType === 'instructor') {
+        window.location.href = '/instructor';
+      } else {
+        window.location.href = '/';
+      }
     } else {
       alert(data?.error?.message || 'Registration failed');
     }
@@ -31,56 +43,69 @@ export default function RegisterPage() {
 
   return (
     <main style={{ maxWidth: '400px', margin: '60px auto', padding: '0 20px', fontFamily: 'sans-serif' }}>
-      <h1>Register</h1>
-
-      <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+      <h1>Create Account</h1>
+      <form onSubmit={handleRegister} style={{ display: 'grid', gap: '14px' }}>
         <div>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Username</label>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Username</label>
           <input
             type="text"
             required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
           />
         </div>
 
         <div>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Email</label>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Email</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
           />
         </div>
 
         <div>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Password</label>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Password</label>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
           />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>I am a</label>
+          <select
+            value={roleType}
+            onChange={(e) => setRoleType(e.target.value)}
+            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#fff' }}
+          >
+            <option value="student">Student</option>
+            <option value="instructor">Instructor</option>
+          </select>
         </div>
 
         <button
           type="submit"
           style={{
-            padding: '10px',
+            padding: '12px',
             backgroundColor: '#0070f3',
             color: 'white',
             border: 'none',
-            borderRadius: '4px',
+            borderRadius: '6px',
+            fontWeight: 'bold',
             cursor: 'pointer',
           }}
         >
-          Create Account
+          Register
         </button>
       </form>
+
     </main>
   );
 }

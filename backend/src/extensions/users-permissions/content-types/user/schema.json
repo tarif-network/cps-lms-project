@@ -89,6 +89,19 @@
       "relation": "oneToMany",
       "target": "api::blog.blog",
       "mappedBy": "author"
+    },
+    "course": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::course.course",
+      "inversedBy": "instructor"
+    },
+    "roleType": {
+      "type": "enumeration",
+      "enum": [
+        "student",
+        "instructor"
+      ]
     }
   }
 }
